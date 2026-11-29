@@ -65,3 +65,9 @@ V6.8: Shared admin/evaluator report layout and employee photo in print.
 V6.8: live Employee Register search.
 
 V6.9: Admin Employee Details includes individual A4 employee profile print / save PDF. No rules change.
+
+V7.0: Publish updated firestore-rules-merge.txt before use. Approved President Director receives read-only Employee List; evaluation permissions unchanged.
+
+V7.1: responsive evaluation details and advisory performance recommendations. Rules unchanged from V7.0.
+
+V7.2: Parallel authorized reads after server profile validation; login progress and success toast. Rules unchanged.

@@ -29,7 +29,7 @@ service cloud.firestore {
      allow delete: if ekAdmin() && request.auth.uid != uid && resource.data.admin == false;
     }
     match /ekpi_employees/{id} {
-     allow read: if ekAdmin() || (ekApproved() && (ekProfile().get('allEmployees',false) == true || resource.data.role in ekProfile().scope
+     allow read: if ekAdmin() || (ekApproved() && (ekProfile().job == 'President Director' || ekProfile().get('allEmployees',false) == true || resource.data.role in ekProfile().scope
             || resource.data.get('roles', []).hasAny(ekProfile().scope)));
      allow write: if ekAdmin();
     }
