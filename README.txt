@@ -71,3 +71,5 @@ V7.0: Publish updated firestore-rules-merge.txt before use. Approved President D
 V7.1: responsive evaluation details and advisory performance recommendations. Rules unchanged from V7.0.
 
 V7.2: Parallel authorized reads after server profile validation; login progress and success toast. Rules unchanged.
+
+V7.3: Engineering group and Engineering job title; Chief Engineering maps to Engineering for new mappings. Existing records and permissions require admin review. Rules unchanged.
