@@ -81,3 +81,5 @@ V7.5: KPI Breakdown horizontal scrolling and fixed readable column widths; print
 V7.6: Approval integrated into Evaluation History details; existing Approver permission retained.
 
 V7.7: New Evaluation employee search and A-Z ordering; current selection retained during filtering.
+
+V7.8: Deploy v7.8 Firestore rules, then Admin must Publish Registration Name List before registration.
