@@ -73,3 +73,5 @@ V7.1: responsive evaluation details and advisory performance recommendations. Ru
 V7.2: Parallel authorized reads after server profile validation; login progress and success toast. Rules unchanged.
 
 V7.3: Engineering group and Engineering job title; Chief Engineering maps to Engineering for new mappings. Existing records and permissions require admin review. Rules unchanged.
+
+V7.4: Firestore live review listener, in-app notification, no new rules. Open session only.
