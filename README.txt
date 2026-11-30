@@ -85,3 +85,7 @@ V7.7: New Evaluation employee search and A-Z ordering; current selection retaine
 V7.8: Deploy v7.8 Firestore rules, then Admin must Publish Registration Name List before registration.
 
 V7.9: New Evaluation starts with no employee selected. Existing V7.8 registration rules remain required.
+
+V8.0: unified prefix-search employee picker. Existing V7.8 rules unchanged.
+
+V8.1: Integrated approval shows only the selected decision reason; confirmation required. No rules changes.
