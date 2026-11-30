@@ -89,3 +89,5 @@ V7.9: New Evaluation starts with no employee selected. Existing V7.8 registratio
 V8.0: unified prefix-search employee picker. Existing V7.8 rules unchanged.
 
 V8.1: Integrated approval shows only the selected decision reason; confirmation required. No rules changes.
+
+V8.2: Admin dashboard visual charts, approved score coverage and status counts. No rules change.
