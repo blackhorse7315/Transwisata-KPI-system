@@ -79,3 +79,5 @@ V7.4: Firestore live review listener, in-app notification, no new rules. Open se
 V7.5: KPI Breakdown horizontal scrolling and fixed readable column widths; print unchanged.
 
 V7.6: Approval integrated into Evaluation History details; existing Approver permission retained.
+
+V7.7: New Evaluation employee search and A-Z ordering; current selection retained during filtering.
