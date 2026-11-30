@@ -93,3 +93,5 @@ V8.1: Integrated approval shows only the selected decision reason; confirmation 
 V8.2: Admin dashboard visual charts, approved score coverage and status counts. No rules change.
 
 V8.3: President Director with review or approval access uses shared visual dashboard. Pending Approval opens filtered Evaluation History for authorized approvers. No rules changes.
+
+V8.4: Explicit evaluation submit button, decimal scores, validation feedback, direct review write and failure feedback. No rules changes.
