@@ -109,3 +109,5 @@ V10.3: independent password visibility controls for both registration forms. No 
 V10.4: User Management tabs, employee approval, suspension, search and registration release. Testing release.
 
 V10.6: report history spacing, compact typography and long date display (WIB). Rules unchanged.
+
+V10.7: deploy rules first in staging; grant KPI groups and Can View Job Description / Can Edit KPI Weight; upload employee signature in Employee Register. Existing approval routes require scoped groups. Signatures snapshot only after acceptance. Weight overrides max 40 rows / 100 edits per template. Browser and Firebase emulator not tested.

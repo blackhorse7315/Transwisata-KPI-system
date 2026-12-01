@@ -1,0 +1,8 @@
+TRANSWISATA e-KPI V10.7 — staging release
+1. Back up Firestore before deploying. Publish combined rules and deploy matching app together.
+2. Admin User Management: select group scope; enable Can View Job Description; enable Can Edit KPI Weight only as needed. Existing accounts default to disabled for the two new flags.
+3. Reviewer/Acknowledgment users must be granted groups they review. President Director with Can Approve retains all-review access; weight access still requires group scope.
+4. Employee Register: Add/Edit Employee, upload/crop PNG/JPG/WebP signature, Save Employee. Signature master is stored separately. Employee signature snapshot is taken only on accepting evaluation; missing signatures remain account confirmations.
+5. Test cross-group access denial, allowed group query, profile revocation, first weight write, subsequent weight write, weight total validation, locked templates, admin template replacement, historical evaluation unchanged, employee signature acceptance and appeal/revision, approved PDF.
+6. Weight override supports 40 KPI rows and 100 recorded evaluator changes per template; larger histories may reach Firestore document-size limit earlier. Master templates, account records, and new private collections are not included in the old JSON backup.
+7. Security Rules simulator and live Firebase deployment have not been tested. Do not publish to production without staging checks.

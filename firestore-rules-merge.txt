@@ -23,11 +23,13 @@ service cloud.firestore {
     function ekApproved() { return ekSigned() && ekProfile().status == 'Approved'; }
     function employeeOnly() { return ekSigned() && ekProfile().get('accountType','') == 'Employee'; }
     function ekAdmin() { return ekApproved() && ekProfile().admin == true; }
+    function ekGroup107(g) { return ekProfile().get('allEmployees',false) == true || g in ekProfile().get('scope',[]); }
+    function ekReview107(g) { return ekGroup107(g) || (ekProfile().job == 'President Director' && ekProfile().get('canApprove',false) == true); }
     match /ekpi_users/{uid} {
      allow read: if ekSigned() && (request.auth.uid == uid || ekAdmin());
      allow create: if ekSigned() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['name','email','job','employeeId','accountType','admin','status','scope','canEvaluate','canReview','canApprove','allEmployees']) && request.resource.data.accountType == 'Employee' && request.resource.data.job == 'Employee' && request.resource.data.admin == false && request.resource.data.status == 'Pending' && request.resource.data.scope == [] && request.resource.data.canEvaluate == false && request.resource.data.canReview == false && request.resource.data.canApprove == false && request.resource.data.allEmployees == false && request.resource.data.email == request.auth.token.email && request.resource.data.employeeId is string && request.resource.data.name == get(/databases/$(database)/documents/ekpi_employee_directory/$(request.resource.data.employeeId)).data.name && get(/databases/$(database)/documents/ekpi_employee_directory/$(request.resource.data.employeeId)).data.registrationStatus == 'Available' && getAfter(/databases/$(database)/documents/ekpi_employee_directory/$(request.resource.data.employeeId)).data.registrationStatus == 'Pending' && getAfter(/databases/$(database)/documents/ekpi_employee_claims/$(request.resource.data.employeeId)).data.uid == uid;
      allow create: if ekSigned() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['name','job','email','admin','status','scope','evaluatorId']) && request.resource.data.admin == false && request.resource.data.status == 'Pending' && request.resource.data.scope == [] && request.resource.data.email == request.auth.token.email && request.resource.data.evaluatorId is string && request.resource.data.name == get(/databases/$(database)/documents/ekpi_registration_directory/$(request.resource.data.evaluatorId)).data.name && request.resource.data.job == get(/databases/$(database)/documents/ekpi_registration_directory/$(request.resource.data.evaluatorId)).data.job && get(/databases/$(database)/documents/ekpi_registration_directory/$(request.resource.data.evaluatorId)).data.registrationStatus == 'Available' && getAfter(/databases/$(database)/documents/ekpi_registration_directory/$(request.resource.data.evaluatorId)).data.registrationStatus == 'Pending';
-     allow update: if ekAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scope','status','allEmployees','canEvaluate','canReview','canApprove']);
+     allow update: if ekAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scope','status','allEmployees','canEvaluate','canReview','canApprove','canViewJD','canEditWeight']);
      allow delete: if ekAdmin() && request.auth.uid != uid && resource.data.admin == false;
     }
     match /ekpi_employee_directory/{id} {
@@ -62,7 +64,7 @@ service cloud.firestore {
     }
     match /ekpi_reviews/{id} {
      allow read: if ekApproved() && employeeOnly() && resource.data.emp == ekProfile().employeeId;
-     allow read: if ekAdmin() || (ekApproved() && !employeeOnly() && (resource.data.accountEmail == request.auth.token.email || ekProfile().get('canReview',false) == true || ekProfile().get('canApprove',false) == true));
+     allow read: if ekAdmin() || (ekApproved() && !employeeOnly() && (ekGroup107(resource.data.role) || (ekProfile().job == 'President Director' && ekProfile().get('canApprove',false) == true)));
      allow create: if ekApproved() && !employeeOnly() && !ekAdmin() && request.resource.data.workflowVersion == 10
        && request.resource.data.workflowKey == (request.resource.data.jobTitle == 'Line Pilot' ? 'Line Pilot|' + request.resource.data.role : request.resource.data.jobTitle)
        && request.resource.data.jobTitle in get(/databases/$(database)/documents/ekpi_employees/$(request.resource.data.emp)).data.get('jobs',[get(/databases/$(database)/documents/ekpi_employees/$(request.resource.data.emp)).data.job])
@@ -80,8 +82,9 @@ service cloud.firestore {
        && request.resource.data.employeeReview == resource.data.employeeReview.concat([request.resource.data.employeeReview[resource.data.employeeReview.size()]])
        && request.resource.data.employeeReview[resource.data.employeeReview.size()].uid == request.auth.uid
        && request.resource.data.employeeReview[resource.data.employeeReview.size()].scores == resource.data.scores
-       && request.resource.data.employeeReview[resource.data.employeeReview.size()].action == (request.resource.data.status == 'Submitted' ? 'Accepted' : 'Appeal');
-     allow update: if ekApproved() && !employeeOnly() && resource.data.workflowVersion == 10 && resource.data.status == 'Appeal Submitted' && resource.data.accountEmail == request.auth.token.email
+       && request.resource.data.employeeReview[resource.data.employeeReview.size()].action == (request.resource.data.status == 'Submitted' ? 'Accepted' : 'Appeal')
+       && request.resource.data.employeeReview[resource.data.employeeReview.size()].get('sign','') == (request.resource.data.status == 'Submitted' ? employeeSign107(resource.data.emp) : '');
+     allow update: if ekApproved() && !employeeOnly() && resource.data.workflowVersion == 10 && resource.data.status == 'Appeal Submitted' && ekGroup107(resource.data.role) && resource.data.accountEmail == request.auth.token.email
        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decisionNote','decisionAt','employeeReview'])
        && ekProfile().get('canEvaluate',true) == true && resource.data.evaluatorJob == ekProfile().job
        && request.resource.data.status in ['Returned','Pending Employee Review'] && request.resource.data.decisionAt == request.time && request.resource.data.decisionNote is string && request.resource.data.decisionNote.size() > 0
@@ -111,7 +114,7 @@ service cloud.firestore {
        && request.resource.data.decisionUid == '' && request.resource.data.decisionName == '' && request.resource.data.decisionJob == '' && request.resource.data.decisionAt == null
        && request.resource.data.lastReturnNote == resource.data.decisionNote
        && request.resource.data.resubmittedAt == request.time;
-     allow update: if ekApproved() && !employeeOnly() && !ekAdmin() && resource.data.get('workflowVersion',0) in [9,10] && resource.data.accountEmail != request.auth.token.email
+     allow update: if ekApproved() && !employeeOnly() && !ekAdmin() && ekReview107(resource.data.role) && resource.data.get('workflowVersion',0) in [9,10] && resource.data.accountEmail != request.auth.token.email
        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decisionNote','decisionUid','decisionName','decisionJob','decisionAt','approverSign','ackSign','ackName','ackAt','audit'])
        && request.resource.data.decisionUid == request.auth.uid && request.resource.data.decisionName == ekProfile().name && request.resource.data.decisionJob == ekProfile().job
        && request.resource.data.decisionAt == request.time && request.resource.data.decisionNote is string && request.resource.data.decisionNote.size() > 0
@@ -123,6 +126,27 @@ service cloud.firestore {
        && (request.resource.data.status == 'Approved' ? ownSignature(request.resource.data.approverSign) : !request.resource.data.diff(resource.data).affectedKeys().hasAny(['approverSign']));
     }
     
+    // V10.7: employee signature master is separate from employee profiles.
+    function employeeSign107(id) { return exists(/databases/$(database)/documents/ekpi_employee_signatures/$(id)) ? get(/databases/$(database)/documents/ekpi_employee_signatures/$(id)).data.sign : ''; }
+    match /ekpi_employee_signatures/{id} {
+      allow get: if ekAdmin() || (ekApproved() && employeeOnly() && ekProfile().employeeId == id);
+      allow list: if ekAdmin();
+      allow create, update: if ekAdmin() && request.resource.data.keys().hasOnly(['sign']) && validOwnSign(request.resource.data.sign) && request.resource.data.sign.size() <= 65000;
+      allow delete: if ekAdmin();
+    }
+    // V10.7: overrides never modify the administrator's master template.
+    function weight107(w,i) { return i >= w.size() ? 0 : (w[i] is int && w[i] >= 0 && w[i] <= 10000 ? w[i] : -1000000); }
+    function validWeights107(w,b) { return w is list && w.size() == b.size() && w.size() > 0 && w.size() <= 40 && (weight107(w,0) + weight107(w,1) + weight107(w,2) + weight107(w,3) + weight107(w,4) + weight107(w,5) + weight107(w,6) + weight107(w,7) + weight107(w,8) + weight107(w,9) + weight107(w,10) + weight107(w,11) + weight107(w,12) + weight107(w,13) + weight107(w,14) + weight107(w,15) + weight107(w,16) + weight107(w,17) + weight107(w,18) + weight107(w,19) + weight107(w,20) + weight107(w,21) + weight107(w,22) + weight107(w,23) + weight107(w,24) + weight107(w,25) + weight107(w,26) + weight107(w,27) + weight107(w,28) + weight107(w,29) + weight107(w,30) + weight107(w,31) + weight107(w,32) + weight107(w,33) + weight107(w,34) + weight107(w,35) + weight107(w,36) + weight107(w,37) + weight107(w,38) + weight107(w,39)) == 10000; }
+    function override107(d,id) { return d.keys().hasOnly(['group','job','templateKey','base','weights','active','history','updatedAt']) && d.group is string && d.job is string && d.templateKey == '["' + d.group + '","' + d.job + '"]' && id == d.templateKey.replace('/', '~') && ekGroup107(d.group) && d.active == true && d.updatedAt == request.time && d.base == get(/databases/$(database)/documents/ekpi_settings/jobDescriptions).data.templates[d.templateKey] && validWeights107(d.weights,d.base) && d.history is list && d.history.size() > 0 && d.history.size() <= 100; }
+    function event107(d,h) { return h.keys().hasOnly(['uid','name','previous','weights','at']) && h.uid == request.auth.uid && h.name == ekProfile().name && h.weights == d.weights && h.at is int && h.at >= request.time.toMillis() - 600000 && h.at <= request.time.toMillis() + 600000; }
+    function editor107() { return ekApproved() && !employeeOnly() && ekProfile().get('canViewJD',false) == true && ekProfile().get('canEditWeight',false) == true; }
+    match /ekpi_weight_overrides/{id} {
+      allow list: if ekAdmin() || (ekApproved() && !employeeOnly() && ekGroup107(resource.data.group));
+      allow get: if ekAdmin() || (ekApproved() && !employeeOnly() && (exists(/databases/$(database)/documents/ekpi_weight_overrides/$(id)) ? ekGroup107(resource.data.group) : (id.split('"').size() == 5 && ekGroup107(id.split('"')[1].replace('~','/')))));
+      allow create: if editor107() && override107(request.resource.data,id) && request.resource.data.history.size() == 1 && event107(request.resource.data,request.resource.data.history[0]) && request.resource.data.history[0].previous == request.resource.data.base;
+      allow update: if ekAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active']) && request.resource.data.active == false;
+      allow update: if editor107() && override107(request.resource.data,id) && request.resource.data.group == resource.data.group && request.resource.data.templateKey == resource.data.templateKey && request.resource.data.history.size() == resource.data.history.size()+1 && request.resource.data.history == resource.data.history.concat([request.resource.data.history[resource.data.history.size()]]) && event107(request.resource.data,request.resource.data.history[resource.data.history.size()]) && (resource.data.active == true && resource.data.base == request.resource.data.base ? request.resource.data.history[resource.data.history.size()].previous == resource.data.weights : request.resource.data.history[resource.data.history.size()].previous == request.resource.data.base);
+    }
     match /ekpi_reviewers/{id} { allow read, write: if ekAdmin(); }
     // PRESERVE EXISTING APPLICATIONS
     match /{collection}/{document=**} {
