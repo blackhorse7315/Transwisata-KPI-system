@@ -120,3 +120,5 @@ Admin: edit existing employee jobs and mapping; check role assignments; configur
 Security rules unchanged from V10.8; exact job title checks support the new strings. Browser and Firebase live testing not performed.
 
 V10.10: Employee Evaluation Details uses the shared management report layout. Appeal selection is available per KPI only when pending employee review. No print controls for Employee. Rules unchanged.
+
+V10.11: canonical template comparison; map key order ignored, real content/weight changes still rejected. Rules unchanged.

@@ -1,0 +1,1 @@
+Test reordered Firestore map keys, saved evaluator override, actual changed weights, and submission of unchanged template. No live Firebase test performed.
