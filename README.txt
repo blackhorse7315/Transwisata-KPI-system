@@ -107,3 +107,5 @@ V10.1: HRD added to Evaluator Job Title list; existing Human Resource Developmen
 V10.3: independent password visibility controls for both registration forms. No rules change.
 
 V10.4: User Management tabs, employee approval, suspension, search and registration release. Testing release.
+
+V10.6: report history spacing, compact typography and long date display (WIB). Rules unchanged.
