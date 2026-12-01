@@ -118,3 +118,5 @@ V10.9 – Fixed Wing / Rotary Wing Job Title separation
 Six new job titles are available. Existing generic job titles remain on existing records and may still appear in permission choices if referenced by employee, account or template data. No automatic conversion of employee records, historical evaluations, job scopes or templates.
 Admin: edit existing employee jobs and mapping; check role assignments; configure Job Title access and remove generic permissions if no longer needed. Create/import job-specific templates under each new title. Existing Flight Instructor / Company Check Pilot KPI groups are retained. Open Evaluation Workflow Management and verify/save the six new suggested routes before submission. Refresh public Employee Registration List if needed.
 Security rules unchanged from V10.8; exact job title checks support the new strings. Browser and Firebase live testing not performed.
+
+V10.10: Employee Evaluation Details uses the shared management report layout. Appeal selection is available per KPI only when pending employee review. No print controls for Employee. Rules unchanged.
