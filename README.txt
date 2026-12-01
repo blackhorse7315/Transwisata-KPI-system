@@ -99,3 +99,5 @@ V8.4: Explicit evaluation submit button, decimal scores, validation feedback, di
 V8.5: Employee search matches any substring of name or ID, case insensitive. A-Z sorting retained.
 
 V8.6: Sticky navigation for all roles; horizontal menu scrolling retained. No rules changes.
+
+V9.1: department head defaults and expanded workflow roles. Admin must Save Workflow. Existing evaluations retain routes. Rules V9.0 unchanged.
