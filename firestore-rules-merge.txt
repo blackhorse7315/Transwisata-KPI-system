@@ -87,7 +87,7 @@ service cloud.firestore {
        && request.resource.data.employeeReview.size() == resource.data.employeeReview.size()+1
        && request.resource.data.employeeReview == resource.data.employeeReview.concat([request.resource.data.employeeReview[resource.data.employeeReview.size()]])
        && request.resource.data.employeeReview[resource.data.employeeReview.size()].uid == request.auth.uid;
-     allow delete: if ekAdmin() && !(resource.data.get('workflowVersion',0) in [9,10]);
+     allow delete: if ekAdmin();
      // Returned evaluation: original evaluator may correct scores and resubmit.
      allow update: if ekApproved() && !employeeOnly()
        && resource.data.get('workflowVersion',0) in [9,10] && resource.data.evaluatorJob == ekProfile().job
