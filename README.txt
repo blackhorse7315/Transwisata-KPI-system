@@ -111,3 +111,5 @@ V10.4: User Management tabs, employee approval, suspension, search and registrat
 V10.6: report history spacing, compact typography and long date display (WIB). Rules unchanged.
 
 V10.7: deploy rules first in staging; grant KPI groups and Can View Job Description / Can Edit KPI Weight; upload employee signature in Employee Register. Existing approval routes require scoped groups. Signatures snapshot only after acceptance. Weight overrides max 40 rows / 100 edits per template. Browser and Firebase emulator not tested.
+
+V10.8: Configure Selected Job Titles for existing scoped evaluators before use. Old KPI group scopes do not grant access. Deploy new rules and app together. PD review exemption retained. Group-default weight edits require All Job Titles.

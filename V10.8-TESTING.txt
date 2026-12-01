@@ -1,0 +1,1 @@
+Test scoped evaluator, multi-job employee, history and live updates, unauthorized query, weight edits and approval. No live Firebase test performed.
