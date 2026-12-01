@@ -83,10 +83,13 @@ service cloud.firestore {
        && request.resource.data.employeeReview[resource.data.employeeReview.size()].action == (request.resource.data.status == 'Submitted' ? 'Accepted' : 'Appeal');
      allow update: if ekApproved() && !employeeOnly() && resource.data.workflowVersion == 10 && resource.data.status == 'Appeal Submitted' && resource.data.accountEmail == request.auth.token.email
        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decisionNote','decisionAt','employeeReview'])
-       && request.resource.data.status == 'Returned' && request.resource.data.decisionAt == request.time && request.resource.data.decisionNote is string && request.resource.data.decisionNote.size() > 0
+       && ekProfile().get('canEvaluate',true) == true && resource.data.evaluatorJob == ekProfile().job
+       && request.resource.data.status in ['Returned','Pending Employee Review'] && request.resource.data.decisionAt == request.time && request.resource.data.decisionNote is string && request.resource.data.decisionNote.size() > 0
        && request.resource.data.employeeReview.size() == resource.data.employeeReview.size()+1
        && request.resource.data.employeeReview == resource.data.employeeReview.concat([request.resource.data.employeeReview[resource.data.employeeReview.size()]])
-       && request.resource.data.employeeReview[resource.data.employeeReview.size()].uid == request.auth.uid;
+       && request.resource.data.employeeReview[resource.data.employeeReview.size()].uid == request.auth.uid
+       && request.resource.data.employeeReview[resource.data.employeeReview.size()].note == request.resource.data.decisionNote
+       && request.resource.data.employeeReview[resource.data.employeeReview.size()].action == (request.resource.data.status == 'Returned' ? 'Appeal Accepted' : 'Appeal Rejected');
      allow delete: if ekAdmin();
      // Returned evaluation: original evaluator may correct scores and resubmit.
      allow update: if ekApproved() && !employeeOnly()

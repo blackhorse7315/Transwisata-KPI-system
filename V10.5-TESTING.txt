@@ -1,0 +1,1 @@
+Deploy updated rules first. Accept appeal opens revision; reject returns unchanged scores and reason for employee confirmation or another appeal. Employee listener scoped to own ID. Test with two accounts before production.
