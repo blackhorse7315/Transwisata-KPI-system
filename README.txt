@@ -105,3 +105,5 @@ V9.1: department head defaults and expanded workflow roles. Admin must Save Work
 V10.1: HRD added to Evaluator Job Title list; existing Human Resource Development retained.
 
 V10.3: independent password visibility controls for both registration forms. No rules change.
+
+V10.4: User Management tabs, employee approval, suspension, search and registration release. Testing release.
