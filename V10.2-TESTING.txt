@@ -1,0 +1,1 @@
+Publish Employee Registration List as admin. Public directory exposes name, job and registration status only. Employee email must differ from evaluator email. Employee confirmation is an account record, not signature image. Test rules before production.

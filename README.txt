@@ -101,3 +101,5 @@ V8.5: Employee search matches any substring of name or ID, case insensitive. A-Z
 V8.6: Sticky navigation for all roles; horizontal menu scrolling retained. No rules changes.
 
 V9.1: department head defaults and expanded workflow roles. Admin must Save Workflow. Existing evaluations retain routes. Rules V9.0 unchanged.
+
+V10.1: HRD added to Evaluator Job Title list; existing Human Resource Development retained.

@@ -21,12 +21,24 @@ service cloud.firestore {
     function ekSigned() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     function ekProfile() { return get(/databases/$(database)/documents/ekpi_users/$(request.auth.uid)).data; }
     function ekApproved() { return ekSigned() && ekProfile().status == 'Approved'; }
+    function employeeOnly() { return ekSigned() && ekProfile().get('accountType','') == 'Employee'; }
     function ekAdmin() { return ekApproved() && ekProfile().admin == true; }
     match /ekpi_users/{uid} {
      allow read: if ekSigned() && (request.auth.uid == uid || ekAdmin());
+     allow create: if ekSigned() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['name','email','job','employeeId','accountType','admin','status','scope','canEvaluate','canReview','canApprove','allEmployees']) && request.resource.data.accountType == 'Employee' && request.resource.data.job == 'Employee' && request.resource.data.admin == false && request.resource.data.status == 'Pending' && request.resource.data.scope == [] && request.resource.data.canEvaluate == false && request.resource.data.canReview == false && request.resource.data.canApprove == false && request.resource.data.allEmployees == false && request.resource.data.email == request.auth.token.email && request.resource.data.employeeId is string && request.resource.data.name == get(/databases/$(database)/documents/ekpi_employee_directory/$(request.resource.data.employeeId)).data.name && get(/databases/$(database)/documents/ekpi_employee_directory/$(request.resource.data.employeeId)).data.registrationStatus == 'Available' && getAfter(/databases/$(database)/documents/ekpi_employee_directory/$(request.resource.data.employeeId)).data.registrationStatus == 'Pending' && getAfter(/databases/$(database)/documents/ekpi_employee_claims/$(request.resource.data.employeeId)).data.uid == uid;
      allow create: if ekSigned() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['name','job','email','admin','status','scope','evaluatorId']) && request.resource.data.admin == false && request.resource.data.status == 'Pending' && request.resource.data.scope == [] && request.resource.data.email == request.auth.token.email && request.resource.data.evaluatorId is string && request.resource.data.name == get(/databases/$(database)/documents/ekpi_registration_directory/$(request.resource.data.evaluatorId)).data.name && request.resource.data.job == get(/databases/$(database)/documents/ekpi_registration_directory/$(request.resource.data.evaluatorId)).data.job && get(/databases/$(database)/documents/ekpi_registration_directory/$(request.resource.data.evaluatorId)).data.registrationStatus == 'Available' && getAfter(/databases/$(database)/documents/ekpi_registration_directory/$(request.resource.data.evaluatorId)).data.registrationStatus == 'Pending';
      allow update: if ekAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scope','status','allEmployees','canEvaluate','canReview','canApprove']);
      allow delete: if ekAdmin() && request.auth.uid != uid && resource.data.admin == false;
+    }
+    match /ekpi_employee_directory/{id} {
+      allow read: if true;
+      allow create, update: if ekAdmin() && request.resource.data.keys().hasOnly(['name','job','registrationStatus']) && request.resource.data.name is string && request.resource.data.job is string && request.resource.data.registrationStatus in ['Available','Pending','Registered'];
+      allow update: if ekSigned() && resource.data.registrationStatus == 'Available' && request.resource.data.registrationStatus == 'Pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registrationStatus']) && !exists(/databases/$(database)/documents/ekpi_employee_claims/$(id)) && getAfter(/databases/$(database)/documents/ekpi_employee_claims/$(id)).data.uid == request.auth.uid && getAfter(/databases/$(database)/documents/ekpi_users/$(request.auth.uid)).data.employeeId == id && getAfter(/databases/$(database)/documents/ekpi_users/$(request.auth.uid)).data.accountType == 'Employee';
+      allow delete: if ekAdmin();
+    }
+    match /ekpi_employee_claims/{id} {
+      allow create: if ekSigned() && request.resource.data.keys().hasOnly(['uid','employeeId']) && request.resource.data.uid == request.auth.uid && request.resource.data.employeeId == id && exists(/databases/$(database)/documents/ekpi_employees/$(id)) && getAfter(/databases/$(database)/documents/ekpi_users/$(request.auth.uid)).data.employeeId == id && getAfter(/databases/$(database)/documents/ekpi_users/$(request.auth.uid)).data.accountType == 'Employee';
+      allow read, delete: if ekAdmin();
     }
     match /ekpi_employees/{id} {
      allow read: if ekAdmin() || (ekApproved() && (ekProfile().job == 'President Director' || ekProfile().get('allEmployees',false) == true || resource.data.role in ekProfile().scope
@@ -49,27 +61,43 @@ service cloud.firestore {
       allow create, update: if (ekAdmin() || (ekApproved() && request.auth.uid == uid)) && request.resource.data.keys().hasOnly(['sign']) && validOwnSign(request.resource.data.sign);
     }
     match /ekpi_reviews/{id} {
-     allow read: if ekAdmin() || (ekApproved() && (resource.data.accountEmail == request.auth.token.email || ekProfile().get('canReview',false) == true || ekProfile().get('canApprove',false) == true));
-     allow create: if ekApproved() && !ekAdmin() && request.resource.data.workflowVersion == 9
+     allow read: if ekApproved() && employeeOnly() && resource.data.emp == ekProfile().employeeId;
+     allow read: if ekAdmin() || (ekApproved() && !employeeOnly() && (resource.data.accountEmail == request.auth.token.email || ekProfile().get('canReview',false) == true || ekProfile().get('canApprove',false) == true));
+     allow create: if ekApproved() && !employeeOnly() && !ekAdmin() && request.resource.data.workflowVersion == 10
        && request.resource.data.workflowKey == (request.resource.data.jobTitle == 'Line Pilot' ? 'Line Pilot|' + request.resource.data.role : request.resource.data.jobTitle)
        && request.resource.data.jobTitle in get(/databases/$(database)/documents/ekpi_employees/$(request.resource.data.emp)).data.get('jobs',[get(/databases/$(database)/documents/ekpi_employees/$(request.resource.data.emp)).data.job])
        && get(/databases/$(database)/documents/ekpi_settings/evaluationWorkflow).data.routes[request.resource.data.workflowKey].evaluator == ekProfile().job
        && get(/databases/$(database)/documents/ekpi_settings/evaluationWorkflow).data.routes[request.resource.data.workflowKey].reviewer == request.resource.data.reviewerJob
-       && request.resource.data.accountEmail == request.auth.token.email && request.resource.data.status == 'Submitted' && request.resource.data.evaluator == ekProfile().name && request.resource.data.evaluatorJob == ekProfile().job && ekProfile().get('canEvaluate',true) == true
+       && request.resource.data.accountEmail == request.auth.token.email && request.resource.data.status == 'Pending Employee Review' && request.resource.data.employeeReview == [] && request.resource.data.evaluator == ekProfile().name && request.resource.data.evaluatorJob == ekProfile().job && ekProfile().get('canEvaluate',true) == true
        && (ekProfile().get('allEmployees',false) == true || request.resource.data.role in ekProfile().scope)
        && (get(/databases/$(database)/documents/ekpi_employees/$(request.resource.data.emp)).data.role == request.resource.data.role || request.resource.data.role in get(/databases/$(database)/documents/ekpi_employees/$(request.resource.data.emp)).data.get('roles',[]))
        && ownSignature(request.resource.data.evaluatorSign) && request.resource.data.get('approverSign','') == '' && request.resource.data.ackSign == '' && request.resource.data.ackName == '' && request.resource.data.ackAt == null && request.resource.data.audit == [];
-     allow delete: if ekAdmin() && resource.data.get('workflowVersion',0) != 9;
+
+     allow update: if ekApproved() && employeeOnly() && resource.data.emp == ekProfile().employeeId && resource.data.workflowVersion == 10 && resource.data.status == 'Pending Employee Review'
+       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','employeeReview'])
+       && request.resource.data.status in ['Submitted','Appeal Submitted']
+       && request.resource.data.employeeReview.size() == resource.data.employeeReview.size()+1
+       && request.resource.data.employeeReview == resource.data.employeeReview.concat([request.resource.data.employeeReview[resource.data.employeeReview.size()]])
+       && request.resource.data.employeeReview[resource.data.employeeReview.size()].uid == request.auth.uid
+       && request.resource.data.employeeReview[resource.data.employeeReview.size()].scores == resource.data.scores
+       && request.resource.data.employeeReview[resource.data.employeeReview.size()].action == (request.resource.data.status == 'Submitted' ? 'Accepted' : 'Appeal');
+     allow update: if ekApproved() && !employeeOnly() && resource.data.workflowVersion == 10 && resource.data.status == 'Appeal Submitted' && resource.data.accountEmail == request.auth.token.email
+       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decisionNote','decisionAt','employeeReview'])
+       && request.resource.data.status == 'Returned' && request.resource.data.decisionAt == request.time && request.resource.data.decisionNote is string && request.resource.data.decisionNote.size() > 0
+       && request.resource.data.employeeReview.size() == resource.data.employeeReview.size()+1
+       && request.resource.data.employeeReview == resource.data.employeeReview.concat([request.resource.data.employeeReview[resource.data.employeeReview.size()]])
+       && request.resource.data.employeeReview[resource.data.employeeReview.size()].uid == request.auth.uid;
+     allow delete: if ekAdmin() && !(resource.data.get('workflowVersion',0) in [9,10]);
      // Returned evaluation: original evaluator may correct scores and resubmit.
-     allow update: if ekApproved()
-       && resource.data.get('workflowVersion',0) == 9 && resource.data.evaluatorJob == ekProfile().job
+     allow update: if ekApproved() && !employeeOnly()
+       && resource.data.get('workflowVersion',0) in [9,10] && resource.data.evaluatorJob == ekProfile().job
        && resource.data.status == 'Returned'
        && resource.data.accountEmail == request.auth.token.email
        && ekProfile().get('canEvaluate',true) == true
        && (ekProfile().get('allEmployees',false) == true || resource.data.role in ekProfile().scope)
        && (get(/databases/$(database)/documents/ekpi_employees/$(resource.data.emp)).data.role == resource.data.role || resource.data.role in get(/databases/$(database)/documents/ekpi_employees/$(resource.data.emp)).data.get('roles',[]))
        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scores','evidence','flag','plan','total','evaluatorSign','status','approverSign','decisionNote','decisionUid','decisionName','decisionJob','decisionAt','lastReturnNote','resubmittedAt','ackSign','ackName','ackAt'])
-       && request.resource.data.status == 'Submitted'
+       && request.resource.data.status == (resource.data.workflowVersion == 10 ? 'Pending Employee Review' : 'Submitted')
        && request.resource.data.scores is list && request.resource.data.scores.size() == resource.data.weights.size()
        && request.resource.data.evidence is list && request.resource.data.evidence.size() == resource.data.weights.size()
        && request.resource.data.total is number && request.resource.data.total >= 0 && request.resource.data.total <= 100
@@ -80,7 +108,7 @@ service cloud.firestore {
        && request.resource.data.decisionUid == '' && request.resource.data.decisionName == '' && request.resource.data.decisionJob == '' && request.resource.data.decisionAt == null
        && request.resource.data.lastReturnNote == resource.data.decisionNote
        && request.resource.data.resubmittedAt == request.time;
-     allow update: if ekApproved() && !ekAdmin() && resource.data.get('workflowVersion',0) == 9 && resource.data.accountEmail != request.auth.token.email
+     allow update: if ekApproved() && !employeeOnly() && !ekAdmin() && resource.data.get('workflowVersion',0) in [9,10] && resource.data.accountEmail != request.auth.token.email
        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decisionNote','decisionUid','decisionName','decisionJob','decisionAt','approverSign','ackSign','ackName','ackAt','audit'])
        && request.resource.data.decisionUid == request.auth.uid && request.resource.data.decisionName == ekProfile().name && request.resource.data.decisionJob == ekProfile().job
        && request.resource.data.decisionAt == request.time && request.resource.data.decisionNote is string && request.resource.data.decisionNote.size() > 0
@@ -97,7 +125,7 @@ service cloud.firestore {
     match /{collection}/{document=**} {
       allow read, write: if collection != 'operationsManualPortal'
         && !collection.matches('ekpi_.*')
-        && request.auth != null;
+        && request.auth != null && !employeeOnly();
     }
   }
 }
