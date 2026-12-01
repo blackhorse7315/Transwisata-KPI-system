@@ -1,0 +1,1 @@
+STAGING ONLY. Publish rules in test project first. Admin saves workflow; assign canReview/canApprove and signatures. Legacy pending records are read-only; recreate under assigned evaluator. Existing review visibility remains broad for reviewers. Audit records decisions only. Test all transitions before production.
