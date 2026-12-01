@@ -122,3 +122,7 @@ Security rules unchanged from V10.8; exact job title checks support the new stri
 V10.10: Employee Evaluation Details uses the shared management report layout. Appeal selection is available per KPI only when pending employee review. No print controls for Employee. Rules unchanged.
 
 V10.11: canonical template comparison; map key order ignored, real content/weight changes still rejected. Rules unchanged.
+
+V10.12: Employee picker opens authorized employee list on click/focus, including empty search. Search by name or ID retained. Rules unchanged.
+
+V10.13: Employee appeal column fixed width, score and reason side by side. Rules unchanged.
