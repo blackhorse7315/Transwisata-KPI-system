@@ -113,3 +113,8 @@ V10.6: report history spacing, compact typography and long date display (WIB). R
 V10.7: deploy rules first in staging; grant KPI groups and Can View Job Description / Can Edit KPI Weight; upload employee signature in Employee Register. Existing approval routes require scoped groups. Signatures snapshot only after acceptance. Weight overrides max 40 rows / 100 edits per template. Browser and Firebase emulator not tested.
 
 V10.8: Configure Selected Job Titles for existing scoped evaluators before use. Old KPI group scopes do not grant access. Deploy new rules and app together. PD review exemption retained. Group-default weight edits require All Job Titles.
+
+V10.9 – Fixed Wing / Rotary Wing Job Title separation
+Six new job titles are available. Existing generic job titles remain on existing records and may still appear in permission choices if referenced by employee, account or template data. No automatic conversion of employee records, historical evaluations, job scopes or templates.
+Admin: edit existing employee jobs and mapping; check role assignments; configure Job Title access and remove generic permissions if no longer needed. Create/import job-specific templates under each new title. Existing Flight Instructor / Company Check Pilot KPI groups are retained. Open Evaluation Workflow Management and verify/save the six new suggested routes before submission. Refresh public Employee Registration List if needed.
+Security rules unchanged from V10.8; exact job title checks support the new strings. Browser and Firebase live testing not performed.
