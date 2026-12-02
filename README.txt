@@ -125,4 +125,6 @@ V10.11: canonical template comparison; map key order ignored, real content/weigh
 
 V10.12: Employee picker opens authorized employee list on click/focus, including empty search. Search by name or ID retained. Rules unchanged.
 
-V10.13: Employee appeal column fixed width, score and reason side by side. Rules unchanged.
+V10.13: fixed-width employee appeal column; side-by-side score and reason fields. Rules unchanged.
+
+V10.14: screen-only appeal history cards; PDF and rules unchanged.
