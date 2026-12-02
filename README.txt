@@ -130,3 +130,5 @@ V10.13: fixed-width employee appeal column; side-by-side score and reason fields
 V10.14: screen-only appeal history cards; PDF and rules unchanged.
 
 V10.15: Admin Evaluator Register Delete. Linked accounts and locked directory entries block deletion. Master and public registration entry removed atomically; reports retained. Rules unchanged.
+
+V10.16: Admin master data settings, live listeners, add/edit/delete/deactivate. Publish included rules first. Back up before deployment. Reference checks are client-side; avoid concurrent master changes during administrative operations. Existing records and scopes are retained.

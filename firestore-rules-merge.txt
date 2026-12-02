@@ -48,7 +48,16 @@ service cloud.firestore {
      allow write: if ekAdmin();
     }
     match /ekpi_evaluators/{id} { allow read, write: if ekAdmin(); }
-    match /ekpi_settings/{id} { allow read: if ekApproved(); allow write: if ekAdmin(); }
+    match /ekpi_settings/{id} {
+      allow read: if ekApproved();
+      allow write: if ekAdmin() && id != 'masterData1016';
+      allow create, update: if ekAdmin() && id == 'masterData1016'
+        && request.resource.data.keys().hasOnly(['jobs','groups','revision','updatedAt'])
+        && request.resource.data.jobs is list && request.resource.data.jobs.size() <= 300
+        && request.resource.data.groups is list && request.resource.data.groups.size() <= 200
+        && request.resource.data.revision is int && request.resource.data.revision > 0
+        && request.resource.data.updatedAt == request.time;
+    }
     function validOwnSign(s) { return s is string && s.size() > 0 && s.size() <= 250000 && s.matches('data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+'); }
     function ownSignature(s) { return validOwnSign(s) && s == get(/databases/$(database)/documents/ekpi_signatures/$(request.auth.uid)).data.sign; }
     match /ekpi_registration_directory/{id} {
