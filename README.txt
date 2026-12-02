@@ -128,3 +128,5 @@ V10.12: Employee picker opens authorized employee list on click/focus, including
 V10.13: fixed-width employee appeal column; side-by-side score and reason fields. Rules unchanged.
 
 V10.14: screen-only appeal history cards; PDF and rules unchanged.
+
+V10.15: Admin Evaluator Register Delete. Linked accounts and locked directory entries block deletion. Master and public registration entry removed atomically; reports retained. Rules unchanged.
